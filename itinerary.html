@@ -157,6 +157,16 @@
   .stroller-badge.no{background:var(--rust);color:var(--paper);}
   .stroller-note{font-size:12.5px;color:var(--bark);margin-top:4px;line-height:1.4;}
 
+  /* ===== Planned but not visited ===== */
+  .trip-tag{
+    display:inline-block;margin-left:8px;vertical-align:middle;
+    font-family:'Public Sans', 'Segoe UI', Arial, sans-serif;
+    font-size:10px;font-weight:700;letter-spacing:0.03em;
+    padding:2px 8px;border-radius:10px;
+    border:1px solid var(--bark);color:var(--bark);
+  }
+  ol.stops li.skipped, .meal-card.skipped{opacity:0.5;}
+
   /* ===== Logistics table ===== */
   table.logistics{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);}
   table.logistics th, table.logistics td{
@@ -340,6 +350,7 @@
 /* ============ DATA ============ */
 
 // stroller: {level: "yes" | "partial" | "no", note: "..."}
+// skipped: true on a stop or meal that was planned but not visited
 
 const days = [
   {
@@ -355,19 +366,19 @@ const days = [
   },
   {
     tab:"Mon 9/7", label:"Monday, September 7", base:"Jackson → Grand Teton",
-    lead:"An early sunrise stop at Mormon Row, a grocery run, then a relaxed morning in town before heading up to the lodge.",
+    lead:"Mormon Row, the wildlife art museum, a stroll through Jackson, grocery run, and sunset at Jackson Lake Lodge.",
     stops:[
-      {time:"6:00 AM", name:"Mormon Row &amp; Antelope Flats (sunrise)", url:"https://www.google.com/maps/search/?api=1&query=Mormon+Row+Historic+District+Grand+Teton", addr:"Mormon Row Rd, Grand Teton National Park, WY 83013", blurb:"Best light and fewest crowds of the day at the iconic barns; good odds of bison and pronghorn.",
+      {time:"Late morning", name:"Mormon Row &amp; Antelope Flats", url:"https://www.google.com/maps/search/?api=1&query=Mormon+Row+Historic+District+Grand+Teton", addr:"Mormon Row Rd, Grand Teton National Park, WY 83013", blurb:"The iconic barns with the Tetons behind them.",
         stroller:{level:"yes", note:"Flat dirt roads and paths around the historic barns work fine with a stroller."}},
-      {time:"Morning", name:"Jackson Town Square", url:"https://www.google.com/maps/search/?api=1&query=Jackson+Town+Square+WY", addr:"Broadway &amp; Cache St, Jackson, WY 83001", blurb:"Wander the antler arches back in town after the sunrise stop.",
-        stroller:{level:"yes", note:"Paved sidewalks throughout the square."}},
-      {time:"Late morning", name:"National Museum of Wildlife Art", url:"https://www.google.com/maps/search/?api=1&query=National+Museum+of+Wildlife+Art+Jackson+WY", addr:"2820 Rungius Rd, Jackson, WY 83001", blurb:"Indoor, kid-friendly, great backup if weather turns.",
+      {time:"Early afternoon", name:"National Museum of Wildlife Art", url:"https://www.google.com/maps/search/?api=1&query=National+Museum+of+Wildlife+Art+Jackson+WY", addr:"2820 Rungius Rd, Jackson, WY 83001", blurb:"Indoor, kid-friendly galleries, plus the outdoor sculpture trail.",
         stroller:{level:"yes", note:"Fully indoor and wheelchair/stroller accessible."}},
-      {time:"After lunch grocery run", name:"Albertsons", url:"https://www.google.com/maps/search/?api=1&query=Albertsons+105+Buffalo+Way+Jackson+WY+83001", addr:"105 Buffalo Way, Jackson, WY 83001", blurb:"Stock up on snacks and picnic supplies before heading into the parks.",
+      {time:"Mid-afternoon", name:"Jackson Town Square", url:"https://www.google.com/maps/search/?api=1&query=Jackson+Town+Square+WY", addr:"Broadway &amp; Cache St, Jackson, WY 83001", blurb:"Wander the antler arches back in town.",
+        stroller:{level:"yes", note:"Paved sidewalks throughout the square."}},
+      {time:"Late afternoon", name:"Albertsons", url:"https://www.google.com/maps/search/?api=1&query=Albertsons+105+Buffalo+Way+Jackson+WY+83001", addr:"105 Buffalo Way, Jackson, WY 83001", blurb:"Stock up on snacks and picnic supplies before heading into the parks.",
         stroller:{level:"yes", note:"Standard grocery store, fully accessible."}},
-      {time:"Afternoon", name:"Bear spray rental pickup — Bear Aware", url:"https://www.google.com/maps/search/?api=1&query=Bear+Aware+565+N+Cache+St+Jackson+WY", addr:"565 N Cache St Unit #1, Jackson, WY 83001", blurb:"Full-service pickup (co-located with Teton Backcountry Rentals); rent one canister per adult, comes with a holster and a quick how-to-use briefing.",
+      {time:"Evening", name:"Bear spray rental pickup — Bear Aware", url:"https://www.google.com/maps/search/?api=1&query=Bear+Aware+565+N+Cache+St+Jackson+WY", addr:"565 N Cache St Unit #1, Jackson, WY 83001", blurb:"Full-service pickup (co-located with Teton Backcountry Rentals); rent one canister per adult, comes with a holster and a quick how-to-use briefing.",
         stroller:null},
-      {time:"Late Afternoon", name:"Check in: Jackson Lake Lodge", url:"https://www.gtlc.com/lodges/jackson-lake-lodge", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", blurb:"Overlooking Jackson Lake and Willow Flats, with Teton views from the lobby.", stroller:null}
+      {time:"Evening", name:"Check in: Jackson Lake Lodge", url:"https://www.gtlc.com/lodges/jackson-lake-lodge", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", blurb:"Sunset over the Tetons from the lodge terrace, overlooking Jackson Lake and Willow Flats.", stroller:null}
     ],
     meals:[
       {slot:"Lunch", name:"Healthy Being Cafe &amp; Juicery", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Healthy+Being+Cafe+%26+Juicery+Jackson+WY", addr:"165 E Broadway, Jackson, WY 83001", note:"Fully vegan-friendly, casual, quick — good fit before an afternoon of driving."},
@@ -378,112 +389,160 @@ const days = [
     tab:"Tue 9/8", label:"Tuesday, September 8", base:"Grand Teton National Park",
     lead:"Full day in the park — boat shuttle, an easy waterfall walk, and a quiet lakeside stop.",
     stops:[
-      {time:"Morning", name:"Jenny Lake boat shuttle", url:"https://www.google.com/maps/search/?api=1&query=Jenny+Lake+Boating+Grand+Teton", addr:"Teton Park Rd, Grand Teton National Park, WY 83012", blurb:"Scenic ferry across Jenny Lake — a hit with kids.",
+      {time:"Morning", name:"Mount Moran Turnout", url:"https://www.google.com/maps/search/?api=1&query=Mount+Moran+Turnout+Grand+Teton", addr:"Teton Park Rd, Grand Teton National Park, WY", blurb:"Roadside stop with wide views of Mount Moran.",
+        stroller:null},
+      {time:"Late morning", name:"Jenny Lake boat shuttle", url:"https://www.google.com/maps/search/?api=1&query=Jenny+Lake+Boating+Grand+Teton", addr:"Teton Park Rd, Grand Teton National Park, WY 83012", blurb:"Scenic ferry across Jenny Lake — a hit with kids.",
         stroller:{level:"no", note:"Boarding the boat and the docks are tight for a stroller — this is also an active bear corridor, so carry bear spray."}},
-      {time:"Late morning", name:"Hidden Falls", url:"https://www.google.com/maps/search/?api=1&query=Hidden+Falls+Grand+Teton+National+Park", addr:"Jenny Lake Trail, Grand Teton National Park, WY 83012", blurb:"Easy ~1-mile round trip from the boat dock.",
+      {time:"Midday", name:"Hidden Falls", url:"https://www.google.com/maps/search/?api=1&query=Hidden+Falls+Grand+Teton+National+Park", addr:"Jenny Lake Trail, Grand Teton National Park, WY 83012", blurb:"Easy ~1-mile round trip from the boat dock.",
         stroller:{level:"no", note:"Rocky, uneven trail from the boat dock — a child carrier works much better here."}},
-      {time:"Midday", name:"String Lake", url:"https://www.google.com/maps/search/?api=1&query=String+Lake+Grand+Teton+National+Park", addr:"String Lake Rd, Grand Teton National Park, WY 83012", blurb:"Flat lakeside path with calm water and reflections of the Tetons — quieter than Jenny Lake, with a good chance of moose or beaver.",
+      {time:"Mid-afternoon", name:"Jackson Lake Dam", url:"https://www.google.com/maps/search/?api=1&query=Jackson+Lake+Dam+Grand+Teton", addr:"US-89/191/287, Grand Teton National Park, WY", blurb:"A brief stop at the dam on Jackson Lake.",
+        stroller:null},
+      {time:"Afternoon", skipped:true, name:"Snake River Overlook", url:"https://www.google.com/maps/search/?api=1&query=Snake+River+Overlook+Grand+Teton", addr:"US-26/89/191, Grand Teton National Park, WY 83013", blurb:"The classic Ansel Adams view.",
+        stroller:{level:"yes", note:"Short paved path from the parking area to the viewing platform."}},
+      {time:"Evening", name:"String Lake", url:"https://www.google.com/maps/search/?api=1&query=String+Lake+Grand+Teton+National+Park", addr:"String Lake Rd, Grand Teton National Park, WY 83012", blurb:"Flat lakeside path with calm water and reflections of the Tetons — quieter than Jenny Lake, with a good chance of moose or beaver.",
         stroller:{level:"partial", note:"The hard-packed path from the picnic area to the shallow lakeshore is stroller-friendly; the full loop trail gets narrow and root-heavy."}},
-      {time:"Afternoon", name:"Teton Park Road scenic drive", url:"https://www.google.com/maps/search/?api=1&query=Teton+Park+Road+Grand+Teton", addr:"Teton Park Rd, Grand Teton National Park, WY", blurb:"Pull-offs for mountain views and wildlife spotting.",
+      {time:"Evening", name:"Teton Park Road scenic drive, including Jenny Lake Overlook", url:"https://www.google.com/maps/search/?api=1&query=Teton+Park+Road+Grand+Teton", addr:"Teton Park Rd, Grand Teton National Park, WY", blurb:"Pull-offs for mountain views and wildlife spotting.",
         stroller:{level:"yes", note:"Viewed from the car with paved pullouts — no stroller needed."}},
-      {time:"Evening", name:"Snake River Overlook", url:"https://www.google.com/maps/search/?api=1&query=Snake+River+Overlook+Grand+Teton", addr:"US-26/89/191, Grand Teton National Park, WY 83013", blurb:"The classic Ansel Adams view, especially at sunset.",
-        stroller:{level:"yes", note:"Short paved path from the parking area to the viewing platform."}}
+      {time:"Sunset", name:"Signal Mountain Summit", url:"https://maps.app.goo.gl/1rwzSovk72NoVTpX8", addr:"Signal Mountain Rd, Moran, WY 83013", blurb:"Drive up the mountain for sunset views.",
+        stroller:{level:"yes", note:"Viewed from the car with paved pullouts — no stroller needed."}}
     ],
     meals:[
-      {slot:"Lunch", name:"Colter Bay Cafe Court Pizzeria / Pack your own lunch", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Colter+Bay+Cafe+Court+Pizzeria", addr:"Colter Bay Village, Moran, WY 83013", note:"Casual pizza/salad counter ~15 min from Jenny Lake — ask about a veggie/no-cheese pizza."},
-      {slot:"Dinner", name:"Blue Heron Lounge, Jackson Lake Lodge", vegan:false, url:"https://www.gtlc.com/dining/blue-heron-lounge-jackson-lake-lodge", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", note:"On-site lounge with mountain views; menu includes dairy-free and vegetarian dishes. Try the Marinated Oyster Mushroom Banh Mi without the Sriracha Aioli."}
+      {slot:"Lunch", name:"Colter Bay Cafe Court Pizzeria / Self-made meal", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Colter+Bay+Cafe+Court+Pizzeria", addr:"Colter Bay Village, Moran, WY 83013", note:"Casual pizza/salad counter ~15 min from Jenny Lake — ask about a veggie/no-cheese pizza."},
+      {slot:"Dinner", name:"Blue Heron Lounge, Jackson Lake Lodge / Self-made meal", vegan:false, url:"https://www.gtlc.com/dining/blue-heron-lounge-jackson-lake-lodge", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", note:"On-site lounge with mountain views; menu includes dairy-free and vegetarian dishes. Try the Marinated Oyster Mushroom Banh Mi without the Sriracha Aioli."}
     ]
   },
   {
     tab:"Wed 9/9", label:"Wednesday, September 9", base:"Grand Teton → Yellowstone (Old Faithful)",
-    lead:"Move north into Yellowstone, with a wildlife stop on the way and geysers in the afternoon.",
+    lead:"Move north into Yellowstone, with a scenic stop on the way and geysers in the afternoon.",
     stops:[
-      {time:"Morning", name:"Oxbow Bend", url:"https://www.google.com/maps/search/?api=1&query=Oxbow+Bend+Grand+Teton", addr:"US-89/191/287, Grand Teton National Park, WY 83013", blurb:"Quick stop for moose sightings and Mt. Moran reflections.",
+      {time:"Late morning", name:"Check out and Final Views of the Grand Teton Range", url:"https://maps.app.goo.gl/gaVw7n37DstsdgL58", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", blurb:"Checkout, followed by a quick stop for panoramic views of the Grand Teton range from the Jackson Lake Lodge Dining Area Floor to Ceiling Windows.",
+        stroller:null},
+      {time:"Late morning", name:"Souvenirs: Jackson Lake Lodge gift shop", url:"https://www.google.com/maps/search/?api=1&query=Jackson+Lake+Lodge+gift+shop", addr:"101 Jackson Lake Lodge Rd, Moran, WY 83013", blurb:"Pick up local huckleberry treats and other fun souvenirs.",
+        stroller:null},
+      {time:"Midday", name:"Oxbow Bend", url:"https://www.google.com/maps/search/?api=1&query=Oxbow+Bend+Grand+Teton", addr:"US-89/191/287, Grand Teton National Park, WY 83013", blurb:"Quick stop for Mt. Moran reflections.",
         stroller:{level:"yes", note:"Flat roadside pullout right off the highway."}},
-      {time:"Late morning", name:"Drive to Yellowstone South Entrance", url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+South+Entrance", addr:"South Entrance Rd, Yellowstone National Park, WY 83013", blurb:"About 1-1.5 hours from Jackson Lake Lodge.", stroller:null},
-      {time:"Early afternoon", name:"Check in: Old Faithful Snow Lodge", url:"https://www.yellowstonenationalparklodges.com/lodgings/cabin/old-faithful-snow-lodge-cabins-summer/", addr:"2051 Snow Lodge Ave, Yellowstone National Park, WY 82190", blurb:"Central base, steps from the Upper Geyser Basin.", stroller:null},
-      {time:"Afternoon", name:"Old Faithful eruption + boardwalk", url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+Geyser+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", blurb:"Flat, stroller-friendly boardwalk loop with predictable eruption times.",
-        stroller:{level:"yes", note:"Miles of wide, flat wooden boardwalk and paved paths — very easy for any stroller. Grizzlies occasionally wander onto the boardwalks here, so keep bear spray handy even in this developed area."}}
+      {time:"Early Afternoon", name:"Drive to Yellowstone South Entrance", url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+South+Entrance", addr:"South Entrance Rd, Yellowstone National Park, WY 83013", blurb:"About 1-1.5 hours from Jackson Lake Lodge.", stroller:null},
+      {time:"Early Afternoon", name:"Lewis Falls", url:"https://www.google.com/maps/search/?api=1&query=Lewis+Falls+Yellowstone", addr:"South Entrance Rd, Yellowstone National Park, WY", blurb:"Roadside waterfall view at the edge of the Yellowstone caldera.",
+        stroller:null},
+      {time:"Mid-afternoon", name:"Check in: Old Faithful Snow Lodge", url:"https://www.yellowstonenationalparklodges.com/lodgings/cabin/old-faithful-snow-lodge-cabins-summer/", addr:"2051 Snow Lodge Ave, Yellowstone National Park, WY 82190", blurb:"Central base, steps from the Upper Geyser Basin.", stroller:null},
+      {time:"Mid-afternoon", name:"Souvenirs: Old Faithful gift shop", url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+gift+shop+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", blurb:"Browse for Yellowstone keepsakes, such as fridge magnets, apparel and local treats.",
+        stroller:null},
+      {time:"Late Afternoon", name:"Biscuit Basin", url:"https://www.google.com/maps/search/?api=1&query=Biscuit+Basin+Yellowstone", addr:"Biscuit Basin, Yellowstone National Park, WY 82190", blurb:"Boardwalk stroll past steaming pools along the river.",
+        stroller:null},
+      {time:"Late Afternoon", name:"Black Sand Basin", url:"https://maps.app.goo.gl/xbtcGaFFnnfj44Ke8", addr:"Black Sand Basin Trailhead, Yellowstone National Park, WY 82190", blurb:"Black Sand Basin Trail is considered an easy hike that covers 0.5 mi, and it takes about 0.5–1 hr to complete.", 
+        stroller:{level:"yes", note:"Stroller-friendly, featuring paved paths and wooden boardwalks"}},
+      {time:"Evening", name:"Old Faithful eruption + boardwalk", url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+Geyser+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", blurb:"Flat, stroller-friendly boardwalk loop with predictable eruption times.",
+        stroller:{level:"yes", note:"Miles of wide, flat wooden boardwalk and paved paths — very easy for any stroller. Grizzlies occasionally wander onto the boardwalks here, so keep bear spray handy even in this developed area."}},
+      {time:"Before sunset", name:"Drive to Madison Junction/Madison Campground", url:"https://maps.app.goo.gl/z39uvxr7G4r3Qj2F9", addr:"721 Airport Rd, West Yellowstone, MT 59758", blurb:"Good chance of spotting Elk grazing in the Madison Valley.",
+        stroller:null}
     ],
     meals:[
-      {slot:"Lunch", name:"Picnic at Colter Bay / Flagg Ranch", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Flagg+Ranch+Grand+Teton", addr:"100 Grassy Lake Rd, Moran, WY 83013", note:"Grab food to go before leaving Grand Teton — few dining options on this drive."},
+      {slot:"Lunch", name:"Picnic at Colter Bay / Flagg Ranch / Self-made meal", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Flagg+Ranch+Grand+Teton", addr:"100 Grassy Lake Rd, Moran, WY 83013", note:"Grab food to go before leaving Grand Teton — few dining options on this drive."},
       {slot:"Dinner", name:"Obsidian Dining Room, Old Faithful Snow Lodge", vegan:true, url:"https://www.yellowstonenationalparklodges.com/restaurant/old-faithful-snow-lodge-obsidian-dining-room/", addr:"2051 Snow Lodge Ave, Yellowstone National Park, WY 82190", note:"On-site; confirmed vegan dishes include jackfruit tacos, polenta fritters, and baked tofu with vegetables."}
     ]
   },
   {
     tab:"Thu 9/10", label:"Thursday, September 10", base:"Yellowstone (Old Faithful area)",
-    lead:"The park's most iconic geyser basins, all on easy boardwalks.",
+    lead:"An early wildlife drive past the lake and valley, then Grand Prismatic up close and from above.",
     stops:[
-      {time:"Morning", name:"Grand Prismatic Overlook", url:"https://www.google.com/maps/search/?api=1&query=Grand+Prismatic+Overlook+Trail+Yellowstone", addr:"Fairy Falls Trailhead, Yellowstone National Park, WY 82190", blurb:"Short uphill walk (~1 mile) for the best view of the spring's colors.",
-        stroller:{level:"no", note:"This is an uphill dirt/gravel trail, not a boardwalk — a carrier works better than wheels here."}},
-      {time:"Midday", name:"Midway Geyser Basin boardwalk", url:"https://www.google.com/maps/search/?api=1&query=Midway+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Flat boardwalk right up to Grand Prismatic and Excelsior Geyser.",
+      {time:"Morning", name:"Mud Volcano area", url:"https://www.google.com/maps/search/?api=1&query=Mud+Volcano+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY", blurb:"Watch roadside steam vents billow in the morning air.",
+        stroller:null},
+      {time:"Morning", name:"Hayden Valley overlook", url:"https://www.google.com/maps/search/?api=1&query=Hayden+Valley+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY", blurb:"Take in wide valley views and look for bison and other wildlife.",
+        stroller:null},
+      {time:"Midday", name:"Groceries: Old Faithful General Store", url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+General+Store+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", blurb:"Stock up on groceries and everyday essentials.",
+        stroller:null},
+      {time:"Mid-afternoon", name:"Midway Geyser Basin boardwalk", url:"https://www.google.com/maps/search/?api=1&query=Midway+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Flat boardwalk right up to Grand Prismatic and Excelsior Geyser.",
         stroller:{level:"yes", note:"The entire loop is a wide, flat boardwalk. Expect heavy crowds, so navigate carefully."}},
-      {time:"Afternoon", name:"West Thumb Geyser Basin", url:"https://www.google.com/maps/search/?api=1&query=West+Thumb+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Easy boardwalk with geysers right on the shore of Yellowstone Lake.",
-        stroller:{level:"yes", note:"Short, completely flat boardwalk loop right on the lake edge — excellent visibility."}},
-      {time:"Late afternoon", name:"Kepler Cascades", url:"https://www.google.com/maps/search/?api=1&query=Kepler+Cascades+Yellowstone", addr:"South Entrance Rd, Yellowstone National Park, WY 82190", blurb:"Short walk to a roadside waterfall viewpoint.",
+      {time:"Late afternoon", name:"Fairy Falls trail footbridge", url:"https://www.google.com/maps/search/?api=1&query=Fairy+Falls+Trailhead+Yellowstone", addr:"Fairy Falls Trailhead, Yellowstone National Park, WY 82190", blurb:"Cross the footbridge and pass colorful pools on the way to the overlook.",
+        stroller:null},
+      {time:"Late afternoon", name:"Grand Prismatic Overlook", url:"https://www.google.com/maps/search/?api=1&query=Grand+Prismatic+Overlook+Trail+Yellowstone", addr:"Fairy Falls Trailhead, Yellowstone National Park, WY 82190", blurb:"Short uphill walk (~1 mile) for the best view of the spring's colors.",
+        stroller:{level:"no", note:"This is an uphill dirt/gravel trail, not a boardwalk — a carrier works better than wheels here."}},
+      {time:"Late afternoon", skipped:true, name:"Kepler Cascades", url:"https://www.google.com/maps/search/?api=1&query=Kepler+Cascades+Yellowstone", addr:"South Entrance Rd, Yellowstone National Park, WY 82190", blurb:"Short walk to a roadside waterfall viewpoint.",
         stroller:{level:"yes", note:"Short paved path from the roadside parking area to the viewing platform."}}
     ],
     meals:[
-      {slot:"Lunch", name:"Old Faithful General Store Grill", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+General+Store+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", note:"Quick counter service near the geyser basin — ask about the veggie burger without cheese."},
-      {slot:"Dinner", name:"Old Faithful Inn Dining Room", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+Inn+Dining+Room", addr:"Old Faithful, Yellowstone National Park, WY 82190", note:"Historic log-lodge dining room; menu typically flags vegetarian/vegan dishes — a fun change of scenery from the Snow Lodge."}
+      {slot:"Lunch", name:"Old Faithful General Store Grill / Self-made meal", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+General+Store+Yellowstone", addr:"Old Faithful, Yellowstone National Park, WY 82190", note:"Quick counter service near the geyser basin — ask about the veggie burger without cheese."},
+      {slot:"Dinner", name:"Old Faithful Inn Dining Room - Reservation Required! / Self-made meal", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Old+Faithful+Inn+Dining+Room", addr:"Old Faithful, Yellowstone National Park, WY 82190", note:"Historic log-lodge dining room; menu typically flags vegetarian/vegan dishes — a fun change of scenery from the Snow Lodge."}
     ]
   },
   {
     tab:"Fri 9/11", label:"Friday, September 11", base:"Yellowstone → Gardiner, MT",
-    lead:"Cross to the north side of the park via the Canyon, with a stop at the classic overlook.",
+    lead:"A geyser walk, the lakeshore and Hayden Valley, then the canyon on the way to Gardiner.",
     stops:[
-      {time:"Morning", name:"Drive toward Canyon via Norris", url:"https://www.google.com/maps/search/?api=1&query=Norris+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Scenic drive with an optional geyser basin stop.",
+      {time:"Morning", skipped:true, name:"Drive toward Canyon via Norris", url:"https://www.google.com/maps/search/?api=1&query=Norris+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Scenic drive with an optional geyser basin stop.",
         stroller:{level:"partial", note:"Porcelain Basin's boardwalk is fairly flat and short; Back Basin's boardwalk is longer with some uneven, hilly sections."}},
-      {time:"Midday", name:"Artist Point", url:"https://www.google.com/maps/search/?api=1&query=Artist+Point+Yellowstone", addr:"South Rim Dr, Yellowstone National Park, WY 82190", blurb:"Short paved walk to the classic Grand Canyon of the Yellowstone view.",
-        stroller:{level:"yes", note:"Paved, accessible overlook. Skip the nearby Brink of the Lower Falls Trail — it's steep with ~330 stairs, not stroller-passable."}},
-      {time:"Afternoon", name:"Hayden Valley wildlife drive", url:"https://www.google.com/maps/search/?api=1&query=Hayden+Valley+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Slow drive-through — bison and often elk or bears visible from the road.",
+      {time:"Midday", name:"Upper Geyser Basin walk to Daisy Geyser", url:"https://www.google.com/maps/search/?api=1&query=Daisy+Geyser+Yellowstone", addr:"Upper Geyser Basin, Yellowstone National Park, WY 82190", blurb:"Stroll the boardwalks and paths, and watch Daisy Geyser erupt.",
+        stroller:null},
+      {time:"Afternoon", name:"West Thumb Geyser Basin", url:"https://www.google.com/maps/search/?api=1&query=West+Thumb+Geyser+Basin+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Easy boardwalk with geysers right on the shore of Yellowstone Lake.",
+        stroller:{level:"yes", note:"Short, completely flat boardwalk loop right on the lake edge — excellent visibility."}},
+      {time:"Late afternoon", name:"Yellowstone Lake pullout", url:"https://www.google.com/maps/search/?api=1&query=44.4402,-110.5747", addr:"Grand Loop Rd, Yellowstone National Park, WY", blurb:"Stop by the shore for wide lake views.",
+        stroller:null},
+      {time:"Late afternoon", name:"Hayden Valley wildlife drive", url:"https://www.google.com/maps/search/?api=1&query=Hayden+Valley+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY 82190", blurb:"Slow drive-through — bison and often elk or bears visible from the road.",
         stroller:{level:"na", note:"Viewed from inside the vehicle at paved turnouts — no stroller needed unless you step onto a dirt path."}},
+      {time:"Early evening", name:"Upper Falls viewpoint", url:"https://www.google.com/maps/search/?api=1&query=Upper+Falls+Viewpoint+Yellowstone", addr:"Canyon Village, Yellowstone National Park, WY 82190", blurb:"Watch the Yellowstone River rush toward the Upper Falls.",
+        stroller:null},
+      {time:"Early evening", name:"Artist Point", url:"https://www.google.com/maps/search/?api=1&query=Artist+Point+Yellowstone", addr:"South Rim Dr, Yellowstone National Park, WY 82190", blurb:"Short paved walk to the classic Grand Canyon of the Yellowstone view.",
+        stroller:{level:"yes", note:"Paved, accessible overlook. Skip the nearby Brink of the Lower Falls Trail — it's steep with ~330 stairs, not stroller-passable."}},
       {time:"Evening", name:"Check in: Super 8 by Wyndham", url:"https://www.google.com/maps/search/?api=1&query=Super+8+by+Wyndham+Gardiner+Yellowstone+Park+Area", addr:"702 Scott St W, Gardiner, MT 59030", blurb:"Gardiner, MT — gateway to the North Entrance and Lamar Valley.", stroller:null}
     ],
     meals:[
-      {slot:"Lunch", name:"Canyon Lodge Eatery", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Canyon+Lodge+Eatery+Yellowstone", addr:"Canyon Village, Yellowstone National Park, WY 82190", note:"Cafeteria-style with a rotating vegan/vegetarian station — easy for a 4-year-old to pick their own."},
-      {slot:"Dinner", name:"Wonderland Grill", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Wonderland+Grill+Gardiner+MT", addr:"Gardiner, MT 59030", note:"In Gardiner; explicitly offers vegan, vegetarian, and gluten-free options."}
+      {slot:"Lunch", name:"Canyon Lodge Eatery / Self-made meal", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Canyon+Lodge+Eatery+Yellowstone", addr:"Canyon Village, Yellowstone National Park, WY 82190", note:"Cafeteria-style with a rotating vegan/vegetarian station — easy for a 4-year-old to pick their own."},
+      {slot:"Dinner", name:"Viva Grill", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Viva+Grill+Gardiner+MT", addr:"215 Main St, Gardiner, MT 59030", note:"Casual grill in Gardiner serving burritos, bowls and tacos, with a veggie / black bean option."}
     ]
   },
   {
     tab:"Sat 9/12", label:"Saturday, September 12", base:"North Yellowstone",
-    lead:"Terraces in the morning, wildlife in the valley, easy afternoon.",
+    lead:"The North Entrance arch, Mammoth's terraces, then Lamar Valley at dusk.",
     stops:[
-      {time:"Morning", name:"Mammoth Hot Springs Terraces", url:"https://www.google.com/maps/search/?api=1&query=Mammoth+Hot+Springs+Terraces+Yellowstone", addr:"Mammoth, Yellowstone National Park, WY 82190", blurb:"Flat boardwalk loop through the travertine terraces.",
+      {time:"Late morning", name:"Groceries: Ridley's Family Market", url:"https://www.google.com/maps/search/?api=1&query=Ridley's+Family+Market+Gardiner+MT", addr:"Gardiner, MT 59030", blurb:"Stock up on groceries and everyday essentials.",
+        stroller:null},
+      {time:"Early afternoon", name:"Roosevelt Arch &amp; North Entrance sign", url:"https://www.google.com/maps/search/?api=1&query=Roosevelt+Arch+Gardiner+MT", addr:"Gardiner, MT 59030", blurb:"Take photos at the historic stone arch and the park entrance sign.",
+        stroller:null},
+      {time:"Mid-afternoon", name:"Mammoth Hot Springs Terraces", url:"https://www.google.com/maps/search/?api=1&query=Mammoth+Hot+Springs+Terraces+Yellowstone", addr:"Mammoth, Yellowstone National Park, WY 82190", blurb:"Flat boardwalk loop through the travertine terraces.",
         stroller:{level:"partial", note:"The Lower Terraces have paved paths and boardwalk that handle a stroller well; the Upper Terraces require climbing several flights of stairs."}},
-      {time:"Midday", name:"Lamar Valley wildlife drive", url:"https://www.google.com/maps/search/?api=1&query=Lamar+Valley+Yellowstone", addr:"Northeast Entrance Rd, Yellowstone National Park, WY 82190", blurb:"\"America's Serengeti\" — wolves, bison, and pronghorn, viewable from the car.",
-        stroller:{level:"na", note:"Viewed from inside the vehicle at paved turnouts — no stroller needed."}},
-      {time:"Afternoon", name:"Gardiner riverside relax", url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+River+Gardiner+MT", addr:"Gardiner, MT 59030", blurb:"Easy-paced afternoon along the Yellowstone River.",
-        stroller:{level:"yes", note:"Paved riverside path right in town."}}
+      {time:"Afternoon", skipped:true, name:"Gardiner riverside relax", url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+River+Gardiner+MT", addr:"Gardiner, MT 59030", blurb:"Easy-paced afternoon along the Yellowstone River.",
+        stroller:{level:"yes", note:"Paved riverside path right in town."}},
+      {time:"Evening", name:"Elk watching in Mammoth village", url:"https://www.google.com/maps/search/?api=1&query=Mammoth+Hot+Springs+Village+Yellowstone", addr:"Mammoth, Yellowstone National Park, WY 82190", blurb:"See elk grazing and resting on the village lawns, from a safe distance.",
+        stroller:null},
+      {time:"Dusk", name:"Lamar Valley wildlife drive", url:"https://www.google.com/maps/search/?api=1&query=Lamar+Valley+Yellowstone", addr:"Northeast Entrance Rd, Yellowstone National Park, WY 82190", blurb:"\"America's Serengeti\" — wolves, bison, and pronghorn, viewable from the car.",
+        stroller:{level:"na", note:"Viewed from inside the vehicle at paved turnouts — no stroller needed."}}
     ],
     meals:[
-      {slot:"Lunch", name:"Mammoth Terrace Grill", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Mammoth+Terrace+Grill+Yellowstone", addr:"Mammoth, Yellowstone National Park, WY 82190", note:"Quick-service near the terraces, or pack a picnic for Lamar Valley if timing runs long."},
-      {slot:"Dinner", name:"Yellowstone Grill", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+Grill+Gardiner+MT", addr:"Gardiner, MT 59030", note:"Another solid Gardiner option with vegan/vegetarian/gluten-free choices — good for a second night in town."}
+      {slot:"Lunch", name:"Mammoth Terrace Grill / Self-made meal", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=Mammoth+Terrace+Grill+Yellowstone", addr:"Mammoth, Yellowstone National Park, WY 82190", note:"Quick-service near the terraces, or pack a picnic for Lamar Valley if timing runs long."},
+      {slot:"Dinner", name:"Yellowstone Grill / Self-made meal", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Yellowstone+Grill+Gardiner+MT", addr:"Gardiner, MT 59030", note:"Another solid Gardiner option with vegan/vegetarian/gluten-free choices — good for a second night in town."}
     ]
   },
   {
     tab:"Sun 9/13", label:"Sunday, September 13", base:"Gardiner → Belgrade, MT",
-    lead:"A relaxed last morning, then an unhurried drive to Belgrade ahead of tomorrow's early-afternoon flight.",
+    lead:"Souvenirs in Gardiner, a petrified tree and a final wildlife drive, before heading off to Belgrade.",
     stops:[
       {time:"Morning", name:"Free morning in Gardiner / Mammoth", url:"https://www.google.com/maps/search/?api=1&query=Gardiner+Montana", addr:"Gardiner, MT 59030", blurb:"Sleep in a bit, or one more easy walk before packing up.", stroller:null},
-      {time:"Midday", name:"Drive to Belgrade, MT", url:"https://www.google.com/maps/search/?api=1&query=Belgrade+Montana", addr:"Belgrade, MT 59714", blurb:"About 1.5-2 hours — a relaxed pace with buffer for tomorrow's flight.", stroller:null},
-      {time:"Afternoon", name:"Bear spray rental drop-off — Bear Aware", url:"https://www.google.com/maps/search/?api=1&query=Central+Valley+Fire+District+Station+1+Belgrade+MT", addr:"215 Wings Way, Belgrade, MT 59714", blurb:"Closest Bear Aware network drop-off to your Belgrade hotel — return the canisters here on your way in. Get a receipt for your records.", stroller:null},
-      {time:"Evening", name:"Check in: Holiday Inn Express &amp; Suites", url:"https://www.google.com/maps/search/?api=1&query=Holiday+Inn+Express+Hotel+%26+Suites+Belgrade+MT", addr:"309 W Madison Ave, Belgrade, MT 59714", blurb:"Minutes from Bozeman Yellowstone Intl. — no rush in the morning.", stroller:null},
-      {time:"Night", name:"Return Hertz Rental Car", url:"https://maps.app.goo.gl/38DLeG5PzgkPzttR7", addr:"850 Gallatin Field Rd, Belgrade, MT 59714", blurb:"Drop-off the night before the flight home.", stroller:null},
+      {time:"Midday", name:"Souvenirs: Gardiner Gifts", url:"https://www.google.com/maps/search/?api=1&query=Gardiner+Gifts+Gardiner+MT", addr:"Gardiner, MT 59030", blurb:"Pick up fun keepsakes, such as pens and magnets, and enjoy huckleberry ice cream.",
+        stroller:null},
+      {time:"Early afternoon", name:"Petrified Tree", url:"https://www.google.com/maps/search/?api=1&query=Petrified+Tree+Yellowstone", addr:"Grand Loop Rd, Yellowstone National Park, WY", blurb:"Make a short stop to see an ancient redwood trunk turned to stone.",
+        stroller:null},
+      {time:"Late afternoon", name:"Lamar Valley &amp; Soda Butte drive", url:"https://www.google.com/maps/search/?api=1&query=Soda+Butte+Yellowstone", addr:"Northeast Entrance Rd, Yellowstone National Park, WY", blurb:"Look for pronghorn and bison, and pass the pale Soda Butte cone.",
+        stroller:null},
+      {time:"Evening", name:"Moose sightings near the Northeast Entrance", url:"https://www.google.com/maps/search/?api=1&query=Northeast+Entrance+Yellowstone", addr:"Northeast Entrance Rd, Yellowstone National Park, WY", blurb:"Watch for moose in the forest edges and meadows, from a safe distance.",
+        stroller:null},
+      {time:"Night", name:"Drive to Belgrade, MT", url:"https://www.google.com/maps/search/?api=1&query=Belgrade+Montana", addr:"Belgrade, MT 59714", blurb:"About 1.5-2 hours — a relaxed pace with buffer for tomorrow's flight.", stroller:null},
+      {time:"Night", name:"Check in: Holiday Inn Express &amp; Suites", url:"https://www.google.com/maps/search/?api=1&query=Holiday+Inn+Express+Hotel+%26+Suites+Belgrade+MT", addr:"309 W Madison Ave, Belgrade, MT 59714", blurb:"Minutes from Bozeman Yellowstone Intl. — no rush in the morning.", stroller:null}
     ],
     meals:[
-      {slot:"Lunch", name:"MacKenzie River Pizza, Bozeman", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=MacKenzie+River+Pizza+Bozeman+MT", addr:"Bozeman, MT 59715", note:"En route; gluten-free and veggie-topped options available."},
-      {slot:"Dinner", name:"EVEN Kitchen &amp; Bar, Belgrade", vegan:true, url:"https://www.ihg.com/evenhotels/hotels/us/en/belgrade/bznbd/hoteldetail/dining", addr:"406 Belgrade Blvd, Belgrade, MT 59714", note:"Locally-sourced menu with vegan, gluten-free, and keto options — an easy walk from the hotel."}
+      {slot:"Lunch", name:"MacKenzie River Pizza, Bozeman / Self-made meal", vegan:false, url:"https://www.google.com/maps/search/?api=1&query=MacKenzie+River+Pizza+Bozeman+MT", addr:"Bozeman, MT 59715", note:"En route; gluten-free and veggie-topped options available."},
+      {slot:"Dinner", name:"The Spot by Tacocat, Gardiner", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=The+Spot+by+Tacocat+Gardiner+MT", addr:"401 Scott St W, Gardiner, MT 59030", note:"Casual Mexican street food in the heart of Gardiner, with vegan and vegetarian options."}
     ]
   },
   {
     tab:"Mon 9/14", label:"Monday, September 14", base:"Fly home",
-    lead:"Grab lunch to go and head home.",
+    lead:"Drop off the bear spray and rental car, then fly home.",
     stops:[
+      {time:"Late morning", name:"Bear spray rental drop-off — Bear Aware", url:"https://www.google.com/maps/search/?api=1&query=Central+Valley+Fire+District+Station+1+Belgrade+MT", addr:"215 Wings Way, Belgrade, MT 59714", blurb:"Return the canisters at the Bear Aware network drop-off near your Belgrade hotel, on the way to the airport.", stroller:null},
+      {time:"Midday", name:"Return Hertz Rental Car", url:"https://maps.app.goo.gl/38DLeG5PzgkPzttR7", addr:"850 Gallatin Field Rd, Belgrade, MT 59714", blurb:"Drop off the car at the airport before the flight home.", stroller:null},
       {time:"1:21 PM", name:"Fly BZN → Newark (EWR)", url:"https://www.google.com/maps/search/?api=1&query=Bozeman+Yellowstone+International+Airport", addr:"850 Gallatin Field Rd, Belgrade, MT 59714", blurb:"Arrives 7:40 PM.", stroller:null}
     ],
     meals:[
-      {slot:"Lunch to go (~10:00 AM)", name:"Curry Express", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Curry+Express+90+W+Madison+Ave+Ste+C+Belgrade+MT+59714", addr:"90 W Madison Ave Ste C, Belgrade, MT 59714", note:"Pick up lunch here before heading to the airport."},
+      {slot:"Lunch to go (~10:00 AM)", name:"Curry Express", skipped:true, vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Curry+Express+90+W+Madison+Ave+Ste+C+Belgrade+MT+59714", addr:"90 W Madison Ave Ste C, Belgrade, MT 59714", note:"Pick up lunch here before heading to the airport."},
       {slot:"Backup at the airport", name:"Copper Horse Restaurant, BZN Airport", vegan:true, url:"https://www.google.com/maps/search/?api=1&query=Copper+Horse+Restaurant+Bozeman+Airport", addr:"850 Gallatin Field Rd, Belgrade, MT 59714", note:"Inside the terminal; veggie wrap can be made vegan on request if you'd rather eat after security."}
     ]
   }
@@ -589,6 +648,18 @@ const wildlifeHtml = `
       </div>
 
       <div class="wcard">
+        <div class="wcard-photos"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bull_Moose_(53513784958).jpg?width=960" alt="Bull moose with antlers in Grand Teton" style="max-width: 100%; height: auto; display: block;"></div>
+        <h3>Moose</h3>
+        <div class="dist">Stay 25 yards away</div>
+        <ul>
+          <li>Look for them in willows, along rivers and on lakeshores, such as Oxbow Bend, Willow Flats and String Lake.</li>
+          <li>They look docile but can charge, especially cows with calves and bulls during the fall rut.</li>
+          <li>Back off if you see ears pinned back, raised neck hair, a lowered head or lip licking.</li>
+          <li>If a moose charges, run and get behind something solid, such as a large tree or a car.</li>
+        </ul>
+      </div>
+
+      <div class="wcard">
         <div class="wcard-photos">
           <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grey_Wolf_Portrait.jpg" alt="Gray wolf" style="max-width: 49%; height: auto; display: block;">
           <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Puma_(Puma_concolor).jpg" alt="Cougar / mountain lion" style="max-width: 49%; height: auto; display: block;">
@@ -608,9 +679,7 @@ const wildlifeHtml = `
         <div class="dist">Stay 25 yards away</div>
         <ul>
           <li>Pronghorn are the fastest land animal in North America — common at Mormon Row and the open sagebrush flats of Grand Teton.</li>
-          <li>Generally not a safety concern, but the same rule applies: don't approach, and never block their path (they're built to outrun predators, not jump fences).</li>
-          <li>Also watch for moose near rivers and lakeshores (Oxbow Bend, String Lake) — they look docile but can charge, especially cows with calves.</li>
-        </ul>
+          <li>Generally not a safety concern, but the same rule applies: don't approach, and never block their path (they're built to outrun predators, not jump fences).</li>        </ul>
       </div>
     </div>
 
@@ -732,6 +801,10 @@ function strollerBadgeHtml(s){
   return `<div><span class="stroller-badge ${cls}">${labelMap[s.level]}</span></div><div class="stroller-note">${s.note}</div>`;
 }
 
+function skippedTagHtml(item){
+  return item.skipped ? '<span class="trip-tag">Planned, not visited</span>' : '';
+}
+
 function renderDays(){
   const tabbar = document.getElementById('tabbar');
   const panels = document.getElementById('panels');
@@ -749,9 +822,9 @@ function renderDays(){
     panel.className = 'daypanel' + (i===0 ? ' active' : '');
 
     let stopsHtml = d.stops.map(s => `
-      <li>
+      <li class="${s.skipped ? 'skipped' : ''}">
         <div class="stop-time">${s.time}</div>
-        <div class="stop-name"><a href="${s.url}" target="_blank" rel="noopener">${s.name}</a></div>
+        <div class="stop-name"><a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>${skippedTagHtml(s)}</div>
         <div class="addr">${s.addr}</div>
         <div class="stop-blurb">${s.blurb}</div>
         ${strollerBadgeHtml(s.stroller)}
@@ -760,9 +833,9 @@ function renderDays(){
     let mealsSection = '';
     if(d.meals.length > 0){
       let mealsHtml = d.meals.map(m => `
-        <div class="meal-card">
+        <div class="meal-card${m.skipped ? ' skipped' : ''}">
           <div class="slot">${m.slot}</div>
-          <div class="rname"><a href="${m.url}" target="_blank" rel="noopener">${m.name}</a>${m.vegan ? '<span class="veg-badge">VEGAN OPTIONS</span>' : ''}</div>
+          <div class="rname"><a href="${m.url}" target="_blank" rel="noopener">${m.name}</a>${m.vegan ? '<span class="veg-badge">VEGAN OPTIONS</span>' : ''}${skippedTagHtml(m)}</div>
           <div class="addr">${m.addr}</div>
           <div class="note">${m.note}</div>
         </div>`).join('');
